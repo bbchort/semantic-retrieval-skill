@@ -1,6 +1,6 @@
 ---
 name: semantic-retrieval-pipeline
-description: Build, validate, and operate a hybrid semantic search pipeline (query -> vector + bm25 -> merge (RRF) -> rerank -> answer) with configurable providers and production-safe defaults. Use when setting up retrieval systems, tuning relevance, running ingestion, or packaging search architecture for handoff/demo.
+description: Build, validate, and operate a hybrid semantic search pipeline with configurable providers and production-safe defaults. Use when setting up retrieval systems, tuning relevance, running ingestion, or packaging search architecture for handoff/demo.
 ---
 
 # Semantic Retrieval Pipeline
