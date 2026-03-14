@@ -1,0 +1,8 @@
+.env
+*.key
+*.pem
+secrets/
+.vscode/
+.idea/
+__pycache__/
+*.pyc
