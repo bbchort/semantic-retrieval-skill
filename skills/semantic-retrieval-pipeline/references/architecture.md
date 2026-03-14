@@ -1,50 +1,62 @@
-# Architecture (Hybrid Retrieval)
+# Architecture Reference (Detailed)
 
-## Flow
+## Canonical retrieval topology
 
-`query -> (vector topN + bm25 topM) -> RRF merge -> rerank -> topK context -> answer`
+1. Query Processor
+2. Parallel Retrieval:
+   - semantic/vector
+   - lexical/BM25
+3. Merge (RRF)
+4. Rerank
+5. Final answer with citations
 
-## Core formulas
+## Stage contracts
 
-### Cosine similarity (vector retrieval)
+### Query Processor
+Input: raw query + filters
+Output: normalized query + validated filters
 
-`score(q, x) = (q · x) / (||q|| ||x||)`
+### Vector retrieval
+Input: normalized query
+Output: `(chunk_id, vector_score)` topN
 
-### RRF merge
+### BM25 retrieval
+Input: normalized query
+Output: `(chunk_id, bm25_score)` topM
 
+### Merge (RRF)
+Input: two ranked lists
+Output: merged shortlist
+
+### Rerank
+Input: shortlist + query
+Output: refined shortlist with high precision@k
+
+### Answer layer
+Input: final top-k chunks
+Output: answer + citations + confidence notes
+
+## Equations
+
+Cosine:
+`cos(q, x) = (q · x) / (||q|| ||x||)`
+
+RRF:
 `RRF(d) = Σ_i 1 / (k + rank_i(d))`
 
-Recommended start: `k = 60`.
+Custom weighted rerank:
+`Score(d) = Σ_j w_j * f_j(d, q)`
 
-### Final custom rerank (feature weighted)
+## Default tuning
 
-`final_score = Σ_j (w_j * feature_j)`
+- RRF k = 60
+- vector topN = 200
+- bm25 topM = 200
+- merged top = 100
+- rerank depth = 50
+- final topK = 10
 
-Typical features:
-- token overlap
-- exact phrase hit
-- number match
-- recency bonus
-- tag/domain match
-- retrieval priors (bm25/vector/rrf)
+## Mode policy
 
-## Recommended defaults
-
-- chunk_size: 500
-- chunk_overlap: 75
-- topN_vector: 200
-- topM_bm25: 200
-- top_merged: 100
-- rerank_depth: 50
-- final_topK: 10
-- rrf_k: 60
-
-## Mode profiles
-
-### fast
-- RRF + custom rerank only
-- lower cost, lower latency
-
-### quality
-- RRF + custom rerank -> LLM rerank on shortlist
-- higher precision, higher cost/latency
+- fast: RRF + custom rerank
+- quality: RRF + custom rerank + LLM rerank
